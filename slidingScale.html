@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sliding Scale Fee Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #54af6a 0%, #8dffb9 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+        }
+        
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        
+        .intro {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .question-section {
+            margin-bottom: 30px;
+        }
+        
+        .question {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .question:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .question h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .option {
+            display: flex;
+            align-items: flex-start;
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 5px;
+            transition: background 0.3s ease;
+        }
+        
+        .option:hover {
+            background: #e9ecef;
+        }
+        
+        input[type="checkbox"] {
+            margin-right: 10px;
+            margin-top: 3px;
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+        }
+        
+        label {
+            cursor: pointer;
+            flex: 1;
+        }
+        
+        .calculate-btn {
+            background: linear-gradient(135deg, #54af6a 0%, #8dffb9 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            display: block;
+            margin: 30px auto;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .result {
+            display: none;
+            margin-top: 30px;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            animation: slideIn 0.5s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .tier1 {
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            color: #2c3e50;
+        }
+        
+        .tier2 {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            color: #2c3e50;
+        }
+        
+        .tier3 {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            color: #2c3e50;
+        }
+        
+        .tier-title {
+            font-size: 2em;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        
+        .discount-amount {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            font-weight: 300;
+        }
+        
+        .tier-description {
+            font-size: 1.1em;
+            line-height: 1.8;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .reset-btn {
+            background: #95a5a6;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.3s ease;
+        }
+        
+        .reset-btn:hover {
+            background: #7f8c8d;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .calculate-btn {
+                font-size: 1em;
+                padding: 12px 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Sliding Scale Fee Calculator</h1>
+        <p class="subtitle">Find the fee tier that matches your financial situation</p>
+        
+        <div class="intro">
+            <p><strong>Welcome!</strong> This tool helps determine which fee tier best matches your current financial circumstances. Please answer honestly - there's no judgment here. Your responses help ensure therapy remains accessible while sustaining the practice.</p>
+        </div>
+        
+        <div class="question-section" id="questionsSection">
+            <div class="question">
+                <h3>Basic Needs & Stability</h3>
+                <div class="options">
+                    <div class="option">
+                        <input type="checkbox" id="q1" value="3">
+                        <label for="q1">I am comfortably able to meet all of my basic needs (food, housing, transportation)</label>
+                    </div>
+                    <div class="option">
+                        <input type="checkbox" id="q2" value="2">
+                        <label for="q2">I may stress about meeting my basic needs but still regularly achieve them</label>
+                    </div>
+                    <div class="option">
+                        <input type="checkbox" id="q3" value="1">
+                        <label for="q3">I frequently stress about meeting basic needs and don't always achieve them</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="question">
+                <h3>Debt & Financial Obligations</h3>
+                <div class="options">
+                    <div class="option">
+                        <input type="checkbox" id="q4" value="3">
+                        <label for="q4">I may or may not have debt but it does not limit me in any way</label>
+                    </div>
+                    <div class="option">
+                        <input type="checkbox" id="q5" value="2">
+                        <label for="q5">I have some debt but it does not my limit attainment of my basic needs</label>
+                    </div>
+                    <div class="option">
+                        <input type="checkbox" id="q6" value="1">
+                        <label for="q6">I have debt that sometimes prohibits me from meeting my basic needs</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="question">
+                <h3>Leisure & Discretionary Spending</h3>
+                <div class="options">
+                    <div class="option">
+                        <input type="checkbox" id="q8" value="3">
+                        <label for="q8">I own assets such as my own home</label>
+                    </div>
+                    <div class="option">
+                        <input type="checkbox" id="q7" value="3">
+                        <label for="q7">I can afford multiple vacations / take time off for leisure as I please</label>
+                    </div>
+                    <div class="option">
+                        <input type="checkbox" id="q9" value="2">
+                        <label for="q9">I can someitmes take time off either for sickness or leisure and am still able to pay next month's bills</label>
+                    </div>
+                    <div class="option">
+                        <input type="checkbox" id="q10" value="1">
+                        <label for="q10">I cannot afford a vacation or take time off without hardship</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="question">
+                <h3>Employment & Income</h3>
+                <div class="options">
+                    <div class="option">
+                        <input type="checkbox" id="q12" value="3">
+                        <label for="q12">I have some expendable income and can afford leisure activities</label>
+                    </div>
+                    <div class="option">
+                        <input type="checkbox" id="q13" value="2">
+                        <label for="q13">My employment is stable/reliable</label>
+                    </div>
+                    <div class="option">
+                        <input type="checkbox" id="q14" value="1">
+                        <label for="q14">I am unemployed, underemployed, or have been denied work due to incarceration history</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="question">
+                <h3>Healthcare Access</h3>
+                <div class="options">
+                    <div class="option">
+                        <input type="checkbox" id="q15" value="3">
+                        <label for="q15">I have reliable access to healthcare</label>
+                    </div>
+                    <div class="option">
+                        <input type="checkbox" id="q16" value="2">
+                        <label for="q16">I have some access to healthcare / access to healthcare costs me a lot</label>
+                    </div>
+                    <div class="option">
+                        <input type="checkbox" id="q17" value="1">
+                        <label for="q17">I qualify for public aid including food stamps and health care</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="question">
+                <h3>Savings & Financial Resources</h3>
+                <div class="options">
+                    <div class="option">
+                        <input type="checkbox" id="q18" value="3">
+                        <label for="q18">I have access to financial savings, family wealth and/or resources in times of need</label>
+                    </div>
+                    <div class="option">
+                        <input type="checkbox" id="q19" value="2">
+                        <label for="q19">I have a little expendable income and can afford to buy some new items now and then</label>
+                    </div>
+                    <div class="option">
+                        <input type="checkbox" id="q20" value="1">
+                        <label for="q20">I have no access to savings; I live paycheck to paycheck or have no expendable income</label>
+                    </div>
+                    <div class="option">
+                        <input type="checkbox" id="q21" value="1">
+                        <label for="q21">I rarely buy new items because I am unable to afford them</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="question">
+                <h3>Systemic Barriers & Identity Considerations</h3>
+                <div style="background: #fff3cd; padding: 12px; border-radius: 5px; margin-bottom: 15px; border-left: 4px solid #ffc107;">
+                    <small><strong>Why we ask:</strong> We recognize that certain communities face systemic barriers that impact financial stability and healthcare access. These optional questions help us better understand and address these inequities.</small>
+                </div>
+                <div class="options">
+                    <div class="option">
+                        <input type="checkbox" id="q22" value="1">
+                        <label for="q22">I identify as Black, Indigenous, or a Person of Color (BIPOC)</label>
+                    </div>
+                    <div class="option">
+                        <input type="checkbox" id="q23" value="1">
+                        <label for="q23">I am disabled</label>
+                    </div>
+                    <div class="option">
+                        <input type="checkbox" id="q24" value="1">
+                        <label for="q24">I am neurodivergent (ADHD, autism, etc.)</label>
+                    </div>
+                    <div class="option">
+                        <input type="checkbox" id="q25" value="1">
+                        <label for="q25">I identify as LGBTQIA+</label>
+                    </div>
+                    <div class="option">
+                        <input type="checkbox" id="q26" value="1">
+                        <label for="q26">I am an immigrant, refugee, or someone for whom English is not my first language</label>
+                    </div>
+                    <div class="option">
+                        <input type="checkbox" id="q27" value="1">
+                        <label for="q27">I am a caregiver</label>
+                    </div>
+                    <div class="option">
+                        <input type="checkbox" id="q28" value="1">
+                        <label for="q28">I have experienced discrimination in employment, housing, or healthcare access for other reasons</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <button class="calculate-btn" onclick="calculateTier()">Calculate My Fee Tier</button>
+        
+        <div class="result" id="result">
+            <div class="tier-title" id="tierTitle"></div>
+            <div class="discount-amount" id="discountAmount"></div>
+            <div class="tier-description" id="tierDescription"></div>
+            <button class="reset-btn" onclick="resetCalculator()">Start Over</button>
+        </div>
+        </div>
+    </div>
+    
+    <script>
+        function calculateTier() {
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]:checked');
+            
+            if (checkboxes.length === 0) {
+                alert('Please select at least one option that describes your situation.');
+                return;
+            }
+            
+            let totalScore = 0;
+            let tier1Count = 0;
+            let tier2Count = 0;
+            let tier3Count = 0;
+            let systemicBarrierCount = 0;
+            
+            checkboxes.forEach(checkbox => {
+                const value = parseInt(checkbox.value);
+                const id = parseInt(checkbox.id.substring(1));
+                
+                // Count systemic barriers separately (q22-q29)
+                if (id >= 22 && id <= 29) {
+                    systemicBarrierCount++;
+                }
+                
+                totalScore += value;
+                
+                if (value === 1) tier1Count++;
+                else if (value === 2) tier2Count++;
+                else if (value === 3) tier3Count++;
+            });
+            
+            // Calculate average score excluding systemic barrier questions for base tier
+            const financialCheckboxes = Array.from(checkboxes).filter(cb => {
+                const id = parseInt(cb.id.substring(1));
+                return id < 22;
+            });
+            
+            let avgScore = financialCheckboxes.length > 0 
+                ? financialCheckboxes.reduce((sum, cb) => sum + parseInt(cb.value), 0) / financialCheckboxes.length 
+                : 2; // Default to middle if only systemic barriers selected
+            
+            const resultDiv = document.getElementById('result');
+            const tierTitle = document.getElementById('tierTitle');
+            const discountAmount = document.getElementById('discountAmount');
+            const tierDescription = document.getElementById('tierDescription');
+            
+            // Determine tier based on comprehensive scoring
+            let tier;
+            
+            // Tier 1: $30 - Highest need
+            if (tier1Count >= 4 || (tier1Count >= 3 && systemicBarrierCount >= 2) || 
+                avgScore < 1.3 || systemicBarrierCount >= 4) {
+                tier = 1;
+            } 
+            // Tier 2: $45 - Significant need
+            else if (tier1Count >= 2 || (avgScore < 1.7 && systemicBarrierCount >= 1) || 
+                     systemicBarrierCount >= 3 || (tier1Count >= 1 && systemicBarrierCount >= 2)) {
+                tier = 2;
+            }
+            // Tier 5: $100 - Full fee, financial stability
+            else if (tier3Count >= 5 && systemicBarrierCount === 0 && avgScore > 2.7) {
+                tier = 5;
+            }
+            // Tier 4: $80 - Moderate stability
+            else if (tier3Count >= 3 && systemicBarrierCount <= 1 && avgScore > 2.3) {
+                tier = 4;
+            }
+            // Tier 3: $60 - Middle tier (default)
+            else {
+                tier = 3;
+            }
+            
+            // Update result based on tier
+            if (tier === 1) {
+                resultDiv.className = 'result tier1';
+                tierTitle.textContent = 'Tier 1';
+                // discountAmount.textContent = '$30 per session';
+                let message = `<p><strong>You qualify for our most accessible rate.</strong></p>`;
+                
+                if (systemicBarrierCount > 0) {
+                    message += `<p style="margin-top: 15px;">We recognize the systemic barriers you face and are committed to making therapy accessible despite these additional challenges.</p>`;
+                } else {
+                    message += `<p style="margin-top: 15px;">This tier is designed for those experiencing significant financial stress and barriers to accessing mental health care.</p>`;
+                }
+                
+                message += `<p style="margin-top: 15px;">We believe everyone deserves support, regardless of their financial situation or the systemic challenges they face.</p>`;
+                tierDescription.innerHTML = message;
+            } else if (tier === 2) {
+                resultDiv.className = 'result tier2';
+                tierTitle.textContent = 'Tier 2';
+                // discountAmount.textContent = '$45 per session';
+                let message = `<p><strong>You qualify for our reduced rate tier.</strong></p>`;
+                
+                if (systemicBarrierCount > 0) {
+                    message += `<p style="margin-top: 15px;">This tier recognizes both your financial concerns and the systemic barriers that may impact your access to care.</p>`;
+                } else {
+                    message += `<p style="margin-top: 15px;">This tier is for those who face financial stress but have some ability to meet basic needs, though it may be challenging.</p>`;
+                }
+                
+                tierDescription.innerHTML = message;
+            } else if (tier === 3) {
+                resultDiv.className = 'result tier3';
+                tierTitle.textContent = 'Tier 3';
+                // discountAmount.textContent = '$60 per session';
+                tierDescription.innerHTML = `
+                    <p><strong>You qualify for our middle tier rate.</strong></p>
+                    <p style="margin-top: 15px;">This tier is for those who can generally meet their basic needs but still experience financial concerns that impact their ability to access regular mental health care.</p>
+                    <p style="margin-top: 15px;">This balanced rate helps ensure therapy remains accessible while supporting the sustainability of our practice.</p>
+                `;
+            } else if (tier === 4) {
+                resultDiv.className = 'result tier4';
+                tierTitle.textContent = 'Tier 4';
+                // discountAmount.textContent = '$80 per session';
+                tierDescription.innerHTML = `
+                    <p><strong>You qualify for our moderate rate tier.</strong></p>
+                    <p style="margin-top: 15px;">This tier reflects your relative financial stability while acknowledging that therapy is still a significant investment.</p>
+                    <p style="margin-top: 15px;">Your contribution at this level helps maintain our sliding scale program for those with greater financial need.</p>
+                `;
+            } else {
+                resultDiv.className = 'result tier5';
+                tierTitle.textContent = 'Tier 5';
+                // discountAmount.textContent = '$100 per session';
+                tierDescription.innerHTML = `
+                    <p><strong>You qualify for our standard rate.</strong></p>
+                    <p style="margin-top: 15px;">Your financial stability allows you to pay the full fee, which directly supports our ability to offer reduced rates to those facing financial hardship.</p>
+                    <p style="margin-top: 15px;">Thank you for being part of a community care model that makes mental health support accessible to all.</p>
+                `;
+            }
+            
+            resultDiv.style.display = 'block';
+            document.getElementById('questionsSection').style.display = 'none';
+            document.querySelector('.calculate-btn').style.display = 'none';
+            
+            // Scroll to result
+            resultDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        
+        function resetCalculator() {
+            // Clear all checkboxes
+            document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            
+            // Hide result and show questions
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('questionsSection').style.display = 'block';
+            document.querySelector('.calculate-btn').style.display = 'block';
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
